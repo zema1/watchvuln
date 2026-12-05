@@ -116,3 +116,47 @@ func TestWatchVulnAppConfig_DBConnForEnt(t *testing.T) {
 	assert.Equal("", dialect)
 	assert.Equal("", conn)
 }
+
+func TestWatchVulnAppConfig_GetPusher_ServerChan(t *testing.T) {
+	assert := require.New(t)
+
+	validKeys := []string{
+		"scx-12345-AbCdEfGhIjKlMnOpQrStUvWx",
+		"sctp12345tAbCdEf",
+		"SCT12345TAbCdEf",
+	}
+	for _, key := range validKeys {
+		c := &WatchVulnAppConfig{
+			Pusher: []map[string]string{
+				{
+					"type": "serverchan",
+					"key":  key,
+				},
+			},
+		}
+		textPusher, _, err := c.GetPusher()
+		assert.NoError(err)
+		assert.NotNil(textPusher)
+	}
+
+	invalidKeys := []string{
+		"scx-0-abc",
+		"scx-abc-def",
+		"scx-1-",
+		"scx-1",
+		"sctpabc",
+	}
+	for _, key := range invalidKeys {
+		c := &WatchVulnAppConfig{
+			Pusher: []map[string]string{
+				{
+					"type": "serverchan",
+					"key":  key,
+				},
+			},
+		}
+		_, _, err := c.GetPusher()
+		assert.Error(err)
+		assert.NotContains(err.Error(), key, "error must not leak raw sendkey")
+	}
+}

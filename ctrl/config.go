@@ -8,6 +8,7 @@ import (
 	"github.com/zema1/watchvuln/push"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -168,8 +169,11 @@ func (c *WatchVulnAppConfig) GetPusher() (push.TextPusher, push.RawPusher, error
 			textPusher = append(textPusher, push.NewBark(&barkConfig))
 		case push.TypeServerChan:
 			serverchanConfig := unmarshal[push.ServerChanConfig](config)
-			if serverchanConfig.Key == "" {
+			if strings.TrimSpace(serverchanConfig.Key) == "" {
 				continue
+			}
+			if _, err := push.ResolveServerChanURL(serverchanConfig.Key); err != nil {
+				return nil, nil, fmt.Errorf("init serverchan error: %w", err)
 			}
 			textPusher = append(textPusher, push.NewServerChan(&serverchanConfig))
 		case push.TypePushPlus:
