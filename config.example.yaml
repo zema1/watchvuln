@@ -34,7 +34,7 @@ pusher:
   - type: bark
     url: ""
 
-  # Server 酱
+  # Server 酱（支持 Turbo / Server酱³ / Server酱 Max SendKey）
   - type: serverchan
     key: ""
 
